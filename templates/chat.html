@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Chat - EduConnect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1><i class="fas fa-comments" style="color:var(--primary)"></i> Messages</h1>
+    <p>Chat with your {% if current_user.role == 'student' %}faculty{% else %}students{% endif %}</p>
+</div>
+
+<div class="chat-layout" style="height: auto; min-height: auto;">
+    <div class="chat-sidebar" style="max-height: none;">
+        <div class="chat-sidebar-header">
+            <h2><i class="fas fa-address-book"></i> Contacts</h2>
+        </div>
+        <div class="chat-contacts">
+            {% if contacts %}
+            {% for contact in contacts %}
+            <a href="{{ url_for('chat_with', user_id=contact.id) }}" class="chat-contact">
+                <div class="chat-contact-avatar" style="background: {% if contact.role == 'faculty' %}#F59E0B{% else %}#4F46E5{% endif %};">
+                    {{ contact.name[0]|upper }}
+                </div>
+                <div class="chat-contact-info">
+                    <div class="chat-contact-name">
+                        {{ contact.name }}
+                        <span class="user-role-badge {{ contact.role }}" style="font-size:0.6rem; padding: 0.1rem 0.4rem;">{{ contact.role }}</span>
+                    </div>
+                    <div class="chat-contact-preview">{{ contact.last_message }}</div>
+                </div>
+                {% if contact.unread > 0 %}
+                <span class="chat-contact-unread">{{ contact.unread }}</span>
+                {% endif %}
+            </a>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state" style="padding: 2rem 1rem;">
+                <i class="fas fa-user-friends"></i>
+                <h3>No contacts yet</h3>
+                <p class="text-sm">{% if current_user.role == 'student' %}Enroll in a course to message faculty{% else %}Your students will appear here{% endif %}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="chat-main">
+        <div class="chat-empty" style="padding: 3rem;">
+            <i class="fas fa-comments" style="font-size: 4rem; color: var(--gray-300);"></i>
+            <h3 class="mt-2" style="color: var(--gray-500);">Select a conversation</h3>
+            <p class="text-muted">Choose a contact to start chatting</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Daily Quiz - EduConnect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1><i class="fas fa-brain" style="color:var(--primary)"></i> {{ quiz.quiz_title }}</h1>
+    <p>{{ quiz.description }}</p>
+</div>
+
+<form method="POST" action="{{ url_for('submit_quiz') }}" id="quizForm">
+    <div class="quiz-container">
+        {% for q in quiz.questions %}
+        <div class="quiz-question card">
+            <div class="card-body">
+                <div class="question-header">
+                    <span class="question-number">Q{{ q.id }}</span>
+                    <h3>{{ q.question }}</h3>
+                </div>
+                <div class="options-grid">
+                    {% for option in q.options %}
+                    <label class="option-label">
+                        <input type="radio" name="q_{{ q.id }}" value="{{ loop.index0 }}" required>
+                        <span class="option-box">
+                            <span class="option-letter">{{ ['A', 'B', 'C', 'D'][loop.index0] }}</span>
+                            <span class="option-text">{{ option }}</span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-3" style="padding-bottom: 2rem;">
+        <button type="submit" class="btn btn-primary btn-lg" onclick="return confirm('Are you sure you want to submit? You can only attempt the quiz once per day.')">
+            <i class="fas fa-paper-plane"></i> Submit Quiz
+        </button>
+    </div>
+</form>
+
+{% endblock %}

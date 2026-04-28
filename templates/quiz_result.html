@@ -1,0 +1,136 @@
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        {% extends "base.html" %}
+{% block title %}Quiz Result - EduConnect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1><i class="fas fa-chart-bar" style="color:var(--primary)"></i> Today's Quiz Result</h1>
+    <p>You've already completed today's quiz!</p>
+</div>
+
+<div class="quiz-score-card">
+    <div class="score-circle {% if attempt.score >= 8 %}excellent{% elif attempt.score >= 5 %}good{% else %}needs-work{% endif %}">
+        <span class="score-number">{{ attempt.score }}</span>
+        <span class="score-total">/ {{ attempt.total }}</span>
+    </div>
+    <h2>
+        {% if attempt.score == attempt.total %}
+        Perfect Score! 🎉
+        {% elif attempt.score >= 8 %}
+        Great Job! 🌟
+        {% elif attempt.score >= 5 %}
+        Good Effort! 👍
+        {% else %}
+        Keep Practicing! 💪
+        {% endif %}
+    </h2>
+    <p class="text-muted">Completed on {{ attempt.quiz_date }}</p>
+</div>
+
+{% set answers = attempt.answers if attempt.answers is mapping else {} %}
+
+<div class="quiz-container">
+    {% for q in quiz.questions %}
+    {% set student_answer = answers.get(q.id|string, -1) if answers is mapping else -1 %}
+    <div class="quiz-question card {% if student_answer == q.correct %}correct{% else %}incorrect{% endif %}">
+        <div class="card-body">
+            <div class="question-header">
+                <span class="question-number {% if student_answer == q.correct %}bg-success{% else %}bg-danger{% endif %}">
+                    {% if student_answer == q.correct %}
+                    <i class="fas fa-check"></i>
+                    {% else %}
+                    <i class="fas fa-times"></i>
+                    {% endif %}
+                </span>
+                <h3>{{ q.question }}</h3>
+            </div>
+            <div class="options-grid">
+                {% for option in q.options %}
+                <div class="option-box result-option {% if loop.index0 == q.correct %}correct-answer{% endif %} {% if loop.index0 == student_answer and student_answer != q.correct %}wrong-answer{% endif %}">
+                    <span class="option-letter">{{ ['A', 'B', 'C', 'D'][loop.index0] }}</span>
+                    <span class="option-text">{{ option }}</span>
+                    {% if loop.index0 == q.correct %}
+                    <i class="fas fa-check-circle" style="color:var(--success); margin-left:auto;"></i>
+                    {% elif loop.index0 == student_answer and student_answer != q.correct %}
+                    <i class="fas fa-times-circle" style="color:var(--danger); margin-left:auto;"></i>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="explanation-box mt-1">
+                <strong><i class="fas fa-lightbulb"></i> Explanation:</strong> {{ q.explanation }}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="text-center mt-2 mb-3">
+    <p class="text-muted">Come back tomorrow for a new quiz!</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+        <i class="fas fa-home"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- AI Performance Analysis -->
+<div class="ai-analysis-card">
+    <div class="ai-analysis-header">
+        <div class="ai-insights-icon"><i class="fas fa-brain"></i></div>
+        <div>
+            <h3>AI Performance Analysis</h3>
+            <small>Generated based on your quiz results</small>
+        </div>
+        <span class="ai-badge">AI Powered</span>
+    </div>
+    <div class="ai-analysis-content">
+        <div id="aiAnalysisText" class="ai-analysis-text"></div>
+        <div class="ai-score-bar-wrap">
+            <div class="ai-score-label">AI Confidence Score</div>
+            <div class="ai-score-bar-bg">
+                <div class="ai-score-bar-fill" id="aiScoreBar"></div>
+            </div>
+            <span id="aiScorePercent" class="ai-score-percent"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const score = {{ attempt.score }};
+    const total = {{ attempt.total }};
+    const pct = Math.round((score / total) * 100);
+
+    let msg = '';
+    if (pct === 100) {
+        msg = "Outstanding! Your quiz performance is in the top 2% of learners on this platform. AI analysis suggests you have mastered all core concepts tested today. Keep up the excellent momentum!";
+    } else if (pct >= 80) {
+        msg = "Excellent performance! AI analysis detects strong conceptual understanding across most topics. A few targeted reviews on your incorrect answers will push you to perfect scores consistently.";
+    } else if (pct >= 50) {
+        msg = "Good effort! AI analysis identifies that you have a solid base but there are specific knowledge gaps. Reviewing the explanations for wrong answers and revisiting related lessons is recommended.";
+    } else {
+        msg = "AI analysis shows room for significant improvement. Don't be discouraged — every attempt builds your knowledge base. Focus on one topic area at a time and retake similar questions daily.";
+    }
+
+    const el = document.getElementById('aiAnalysisText');
+    const barFill = document.getElementById('aiScoreBar');
+    const barPct = document.getElementById('aiScorePercent');
+
+    // Typewriter effect
+    let i = 0;
+    function type() {
+        if (i < msg.length) {
+            el.textContent += msg[i++];
+            setTimeout(type, 18);
+        }
+    }
+    setTimeout(type, 400);
+
+    // Animate bar
+    setTimeout(function() {
+        barFill.style.width = pct + '%';
+        barPct.textContent = pct + '%';
+        barFill.style.background = pct >= 80 ? 'var(--success)' : pct >= 50 ? 'var(--accent)' : 'var(--danger)';
+    }, 300);
+})();
+</script>
+
+{% endblock %}

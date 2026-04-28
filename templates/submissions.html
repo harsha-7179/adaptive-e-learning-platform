@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Submissions - EduConnect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Submissions: {{ assignment.title }}</h1>
+    <p>Course: {{ assignment.course_title }} &middot; Max Marks: {{ assignment.max_marks }}</p>
+</div>
+
+{% if submissions %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Submitted At</th>
+                    <th>Content</th>
+                    <th>Grade</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ sub.full_name }}</strong><br><span class="text-muted text-sm">{{ sub.email }}</span></td>
+                    <td>{{ sub.submitted_at.strftime('%b %d, %Y %I:%M %p') }}</td>
+                    <td style="max-width:300px;">
+                        <div style="max-height:80px;overflow-y:auto;">{{ sub.content or 'No content' }}</div>
+                    </td>
+                    <td>
+                        {% if sub.grade is not none %}
+                        <span class="grade-badge {% if sub.grade >= 90 %}excellent{% elif sub.grade >= 70 %}good{% elif sub.grade >= 50 %}average{% else %}poor{% endif %}">
+                            {{ sub.grade }}/{{ assignment.max_marks }}
+                        </span>
+                        {% else %}
+                        <span class="grade-badge ungraded">Ungraded</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="openGradeModal({{ sub.id }}, '{{ sub.full_name }}', {{ sub.grade or 'null' }}, '{{ sub.feedback or '' }}')">
+                            <i class="fas fa-pen"></i> Grade
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-inbox"></i>
+    <h3>No submissions yet</h3>
+    <p>Students haven't submitted their work yet</p>
+</div>
+{% endif %}
+
+<div class="mt-2">
+    <a href="{{ url_for('view_course', course_id=assignment.course_id) }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Course
+    </a>
+</div>
+
+<!-- Grade Modal -->
+<div class="modal-overlay" id="gradeModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="gradeModalTitle">Grade Submission</h3>
+            <button class="modal-close" onclick="closeGradeModal()">&times;</button>
+        </div>
+        <form method="POST" id="gradeForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Grade (out of {{ assignment.max_marks }})</label>
+                    <input type="number" name="grade" id="gradeInput" class="form-control" min="0" max="{{ assignment.max_marks }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Feedback (optional)</label>
+                    <textarea name="feedback" id="feedbackInput" class="form-control" rows="3" placeholder="Provide feedback..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeGradeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Save Grade</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openGradeModal(submissionId, name, grade, feedback) {
+    document.getElementById('gradeModalTitle').textContent = 'Grade: ' + name;
+    document.getElementById('gradeForm').action = '/submission/' + submissionId + '/grade';
+    document.getElementById('gradeInput').value = grade || '';
+    document.getElementById('feedbackInput').value = feedback || '';
+    document.getElementById('gradeModal').classList.add('active');
+}
+
+function closeGradeModal() {
+    document.getElementById('gradeModal').classList.remove('active');
+}
+
+document.getElementById('gradeModal').addEventListener('click', function(e) {
+    if (e.target === this) closeGradeModal();
+});
+</script>
+{% endblock %}

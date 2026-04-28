@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Create Course - EduConnect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1><i class="fas fa-plus-circle" style="color:var(--primary)"></i> Create New Course</h1>
+    <p>Fill in the details to create a new course</p>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('create_course') }}">
+            <div class="form-group">
+                <label for="title">Course Title</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Introduction to Python" required>
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-control">
+                    <option value="">Select a category</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Chemistry">Chemistry</option>
+                    <option value="Biology">Biology</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Business">Business</option>
+                    <option value="Arts">Arts</option>
+                    <option value="Literature">Literature</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" class="form-control" rows="5" placeholder="Describe what students will learn..."></textarea>
+            </div>
+            <div class="d-flex gap-1">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Create Course
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

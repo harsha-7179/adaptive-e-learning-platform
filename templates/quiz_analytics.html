@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Quiz Analytics - EduConnect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1><i class="fas fa-chart-line" style="color:var(--primary)"></i> Quiz Analytics</h1>
+    <p>Monitor student performance on daily aptitude quizzes</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+            <h3>{{ overall.active_students }}</h3>
+            <p>Active Quiz Takers</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-clipboard-check"></i></div>
+        <div class="stat-info">
+            <h3>{{ overall.total_attempts }}</h3>
+            <p>Total Attempts</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple"><i class="fas fa-chart-bar"></i></div>
+        <div class="stat-info">
+            <h3>{{ overall.overall_avg }}/{{ quiz.questions|length }}</h3>
+            <p>Average Score</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange"><i class="fas fa-calendar-day"></i></div>
+        <div class="stat-info">
+            <h3>{{ overall.today_count }}</h3>
+            <p>Attempted Today</p>
+        </div>
+    </div>
+</div>
+
+<h2 class="section-title"><i class="fas fa-user-graduate"></i> Student Performance</h2>
+
+{% if students %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Attempts</th>
+                    <th>Avg Score</th>
+                    <th>Best Score</th>
+                    <th>Recent Performance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td><strong>{{ student.full_name }}</strong></td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.attempts }}</td>
+                    <td>
+                        <span class="grade-badge {% if student.avg_score >= 8 %}excellent{% elif student.avg_score >= 5 %}good{% elif student.avg_score >= 3 %}average{% elif student.attempts > 0 %}poor{% else %}ungraded{% endif %}">
+                            {{ student.avg_score }}/{{ quiz.questions|length }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if student.attempts > 0 %}
+                        <span class="grade-badge excellent">{{ student.best_score }}/{{ quiz.questions|length }}</span>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if student.recent %}
+                        <div class="mini-chart">
+                            {% for r in student.recent|reverse %}
+                            <div class="mini-bar" title="{{ r.quiz_date }}: {{ r.score }}/{{ r.total }}" style="height: {{ (r.score / r.total * 100)|int }}%;">
+                                <span class="mini-bar-label">{{ r.score }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <span class="text-muted text-sm">No attempts yet</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-chart-bar"></i>
+    <h3>No students enrolled yet</h3>
+    <p>Create courses and have students enroll to see quiz analytics</p>
+</div>
+{% endif %}
+
+{% endblock %}

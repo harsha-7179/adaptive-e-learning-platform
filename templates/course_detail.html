@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} - EduConnect{% endblock %}
+{% block content %}
+
+<!-- Course Hero -->
+<div class="course-hero">
+    <h1>{{ course.title }}</h1>
+    <p style="opacity:0.9; margin-top:0.5rem;">{{ course.description or 'No description provided.' }}</p>
+    <div class="course-hero-meta">
+        <span><i class="fas fa-chalkboard-teacher"></i> {{ course.faculty_name }}</span>
+        <span><i class="fas fa-users"></i> {{ student_count }} Students</span>
+        {% if course.category %}
+        <span><i class="fas fa-tag"></i> {{ course.category }}</span>
+        {% endif %}
+        <span><i class="fas fa-calendar"></i> {{ course.created_at.strftime('%b %d, %Y') }}</span>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="course-tabs">
+    <button class="course-tab active" data-tab="lessons">
+        <i class="fas fa-book"></i> Lessons ({{ lessons|length }})
+    </button>
+    <button class="course-tab" data-tab="assignments">
+        <i class="fas fa-tasks"></i> Assignments ({{ assignments|length }})
+    </button>
+    <button class="course-tab" data-tab="announcements">
+        <i class="fas fa-bullhorn"></i> Announcements ({{ announcements|length }})
+    </button>
+    <button class="course-tab" data-tab="schedule">
+        <i class="fas fa-calendar-alt"></i> Schedule
+    </button>
+    {% if is_faculty %}
+    <button class="course-tab" data-tab="students">
+        <i class="fas fa-users"></i> Students ({{ student_count }})
+    </button>
+    {% endif %}
+</div>
+
+<!-- Lessons Tab -->
+<div class="tab-content active" id="tab-lessons">
+    {% if is_faculty %}
+    <div class="mb-2">
+        <a href="{{ url_for('add_lesson', course_id=course.id) }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Add Lesson
+        </a>
+    </div>
+    {% endif %}
+    
+    {% if lessons %}
+    <ul class="lesson-list">
+        {% for lesson in lessons %}
+        <li class="lesson-item">
+            <div class="lesson-number">{{ loop.index }}</div>
+            <div class="lesson-info" style="flex:1;">
+                <h4>{{ lesson.title }}</h4>
+                {% if lesson.content %}
+                <p>{{ lesson.content[:120] }}{% if lesson.content|length > 120 %}...{% endif %}</p>
+                {% endif %}
+            </div>
+            {% if lesson.video_url %}
+            <a href="{{ lesson.video_url }}" target="_blank" class="btn btn-sm btn-outline">
+                <i class="fas fa-play"></i> Video
+            </a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-book-open"></i>
+        <h3>No lessons yet</h3>
+        {% if is_faculty %}
+        <p>Add your first lesson to this course</p>
+        {% else %}
+        <p>Lessons will appear here once the faculty adds them</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Assignments Tab -->
+<div class="tab-content" id="tab-assignments">
+    {% if is_faculty %}
+    <div class="mb-2">
+        <a href="{{ url_for('add_assignment', course_id=course.id) }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Add Assignment
+        </a>
+    </div>
+    {% endif %}
+    
+    {% if assignments %}
+    {% for assignment in assignments %}
+    <div class="assignment-card">
+        <div class="d-flex justify-between align-center flex-wrap gap-1">
+            <div>
+                <h4>{{ assignment.title }}</h4>
+                <p>{{ assignment.description or '' }}</p>
+                <div class="assignment-meta">
+                    {% if assignment.due_date %}
+                    <span><i class="fas fa-calendar-alt"></i> Due: {{ assignment.due_date.strftime('%b %d, %Y %I:%M %p') }}</span>
+                    {% endif %}
+                    <span><i class="fas fa-star"></i> Max Marks: {{ assignment.max_marks }}</span>
+                </div>
+            </div>
+            <div class="d-flex gap-1">
+                {% if is_faculty %}
+                <a href="{{ url_for('view_submissions', assignment_id=assignment.id) }}" class="btn btn-sm btn-outline">
+                    <i class="fas fa-eye"></i> Submissions
+                </a>
+                {% else %}
+                <button class="btn btn-sm btn-primary" onclick="openSubmitModal({{ assignment.id }}, '{{ assignment.title }}')">
+                    <i class="fas fa-paper-plane"></i> Submit
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-tasks"></i>
+        <h3>No assignments yet</h3>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Announcements Tab -->
+<div class="tab-content" id="tab-announcements">
+    {% if is_faculty %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_announcement', course_id=course.id) }}">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="Announcement title" required>
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea name="content" class="form-control" rows="3" placeholder="Write your announcement..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fas fa-bullhorn"></i> Post Announcement
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if announcements %}
+    {% for ann in announcements %}
+    <div class="announcement-item">
+        <h4>{{ ann.title }}</h4>
+        <p>{{ ann.content }}</p>
+        <div class="meta">
+            <i class="fas fa-user"></i> {{ ann.author }} &middot; 
+            <i class="fas fa-clock"></i> {{ ann.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-bullhorn"></i>
+        <h3>No announcements</h3>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Students Tab (Faculty only) -->
+{% if is_faculty %}
+<div class="tab-content" id="tab-schedule">
+    <div class="mb-2">
+        <a href="{{ url_for('schedule_class', course_id=course.id) }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Schedule New Class
+        </a>
+    </div>
+    {% if scheduled_classes %}
+    {% for sc in scheduled_classes %}
+    <div class="assignment-card">
+        <div class="d-flex justify-between align-center flex-wrap gap-1">
+            <div>
+                <h4><i class="fas fa-video" style="color:var(--info);"></i> {{ sc.title }}</h4>
+                {% if sc.description %}<p>{{ sc.description }}</p>{% endif %}
+                <div class="assignment-meta">
+                    <span><i class="fas fa-calendar"></i> {{ sc.class_date }}</span>
+                    <span><i class="fas fa-clock"></i> {{ sc.start_time }} - {{ sc.end_time }}</span>
+                </div>
+            </div>
+            {% if sc.meeting_link %}
+            <a href="{{ sc.meeting_link }}" target="_blank" class="btn btn-sm btn-success">
+                <i class="fas fa-video"></i> Join
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-calendar"></i>
+        <h3>No classes scheduled</h3>
+        <p>Schedule a class to notify your students</p>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="tab-content" id="tab-schedule">
+    {% if scheduled_classes %}
+    {% for sc in scheduled_classes %}
+    <div class="assignment-card">
+        <div class="d-flex justify-between align-center flex-wrap gap-1">
+            <div>
+                <h4><i class="fas fa-video" style="color:var(--info);"></i> {{ sc.title }}</h4>
+                {% if sc.description %}<p>{{ sc.description }}</p>{% endif %}
+                <div class="assignment-meta">
+                    <span><i class="fas fa-calendar"></i> {{ sc.class_date }}</span>
+                    <span><i class="fas fa-clock"></i> {{ sc.start_time }} - {{ sc.end_time }}</span>
+                </div>
+            </div>
+            {% if sc.meeting_link %}
+            <a href="{{ sc.meeting_link }}" target="_blank" class="btn btn-sm btn-success">
+                <i class="fas fa-video"></i> Join Class
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-calendar"></i>
+        <h3>No classes scheduled yet</h3>
+        <p>Your faculty will schedule classes here</p>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Students Tab (Faculty only) -->
+{% if is_faculty %}
+<div class="tab-content" id="tab-students">
+    {% if students %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ student.full_name }}</strong></td>
+                        <td>{{ student.email }}</td>
+                        <td>
+                            <a href="{{ url_for('chat_with', user_id=student.id) }}" class="btn btn-sm btn-outline">
+                                <i class="fas fa-comment"></i> Message
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-users"></i>
+        <h3>No students enrolled yet</h3>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Submit Assignment Modal -->
+<div class="modal-overlay" id="submitModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="submitModalTitle">Submit Assignment</h3>
+            <button class="modal-close" onclick="closeSubmitModal()">&times;</button>
+        </div>
+        <form method="POST" id="submitForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Your Submission</label>
+                    <textarea name="content" class="form-control" rows="6" placeholder="Type your answer or paste your work here..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeSubmitModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Tab switching
+document.querySelectorAll('.course-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.course-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+});
+
+// Submit modal
+function openSubmitModal(assignmentId, title) {
+    document.getElementById('submitModalTitle').textContent = 'Submit: ' + title;
+    document.getElementById('submitForm').action = '/assignment/' + assignmentId + '/submit';
+    document.getElementById('submitModal').classList.add('active');
+}
+
+function closeSubmitModal() {
+    document.getElementById('submitModal').classList.remove('active');
+}
+
+document.getElementById('submitModal').addEventListener('click', function(e) {
+    if (e.target === this) closeSubmitModal();
+});
+</script>
+{% endblock %}

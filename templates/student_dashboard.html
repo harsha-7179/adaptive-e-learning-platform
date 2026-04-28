@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard - EduConnect{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1>Student Dashboard</h1>
+    <p>Track your learning progress</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-book-open"></i></div>
+        <div class="stat-info">
+            <h3>{{ enrolled|length }}</h3>
+            <p>Enrolled Courses</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-compass"></i></div>
+        <div class="stat-info">
+            <h3>{{ available|length }}</h3>
+            <p>Available Courses</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple"><i class="fas fa-user-graduate"></i></div>
+        <div class="stat-info">
+            <h3>{{ current_user.role|capitalize }}</h3>
+            <p>Your Role</p>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Quiz Banner -->
+<div class="quiz-banner">
+    <div class="quiz-banner-content">
+        <div>
+            <h3><i class="fas fa-brain"></i> Daily Aptitude Quiz</h3>
+            <p>Test your skills with 10 aptitude questions every day!</p>
+        </div>
+        <a href="{{ url_for('quiz') }}" class="btn btn-lg" style="background:white; color:var(--primary); font-weight:700;">
+            <i class="fas fa-play-circle"></i> Take Today's Quiz
+        </a>
+    </div>
+</div>
+
+<!-- AI Learning Insights -->
+<div class="ai-insights-card">
+    <div class="ai-insights-header">
+        <div class="ai-insights-icon"><i class="fas fa-robot"></i></div>
+        <div>
+            <h3>AI Learning Insights</h3>
+            <small>Personalized just for you</small>
+        </div>
+        <span class="ai-badge">AI Powered</span>
+    </div>
+    <div class="ai-insights-body" id="aiInsightsBody">
+        <div class="ai-insight-item">
+            <i class="fas fa-chart-line" style="color:var(--success)"></i>
+            <span id="aiInsight1" class="ai-typewriter"></span>
+        </div>
+        <div class="ai-insight-item">
+            <i class="fas fa-lightbulb" style="color:var(--accent)"></i>
+            <span id="aiInsight2" class="ai-typewriter"></span>
+        </div>
+        <div class="ai-insight-item">
+            <i class="fas fa-target" style="color:var(--primary)"></i>
+            <span id="aiInsight3" class="ai-typewriter"></span>
+        </div>
+    </div>
+</div>
+
+<!-- Enrolled Courses -->
+<h2 class="section-title"><i class="fas fa-bookmark"></i> My Courses</h2>
+
+{% if enrolled %}
+<div class="course-grid">
+    {% for course in enrolled %}
+    <div class="course-card">
+        <div class="course-card-image">
+            <i class="fas fa-book-reader"></i>
+            {% if course.category %}
+            <span class="category-tag">{{ course.category }}</span>
+            {% endif %}
+        </div>
+        <div class="course-card-body">
+            <h3>{{ course.title }}</h3>
+            <p>{{ course.description or 'No description provided.' }}</p>
+            <div class="course-card-meta">
+                <span><i class="fas fa-chalkboard-teacher"></i> {{ course.faculty_name }}</span>
+            </div>
+        </div>
+        <div class="course-card-footer">
+            <a href="{{ url_for('view_course', course_id=course.id) }}" class="btn btn-primary btn-sm" style="flex:1;">
+                <i class="fas fa-arrow-right"></i> Continue
+            </a>
+            <a href="{{ url_for('unenroll_course', course_id=course.id) }}" class="btn btn-danger btn-sm" title="Unenroll">
+                <i class="fas fa-times"></i>
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-book"></i>
+    <h3>No enrolled courses</h3>
+    <p>Browse available courses and start learning!</p>
+</div>
+{% endif %}
+
+<!-- Available Courses -->
+{% if available %}
+<h2 class="section-title mt-3"><i class="fas fa-compass"></i> Discover Courses</h2>
+<div class="course-grid">
+    {% for course in available %}
+    <div class="course-card">
+        <div class="course-card-image">
+            <i class="fas fa-book-reader"></i>
+            {% if course.category %}
+            <span class="category-tag">{{ course.category }}</span>
+            {% endif %}
+        </div>
+        <div class="course-card-body">
+            <h3>{{ course.title }}</h3>
+            <p>{{ course.description or 'No description provided.' }}</p>
+            <div class="course-card-meta">
+                <span><i class="fas fa-chalkboard-teacher"></i> {{ course.faculty_name }}</span>
+                <span><i class="fas fa-users"></i> {{ course.student_count }} enrolled</span>
+            </div>
+        </div>
+        <div class="course-card-footer">
+            <a href="{{ url_for('enroll_course', course_id=course.id) }}" class="btn btn-success btn-sm" style="flex:1;">
+                <i class="fas fa-plus-circle"></i> Enroll Now
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

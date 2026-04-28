@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EduConnect{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    {% if current_user %}
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('dashboard') }}" class="nav-brand">
+                <i class="fas fa-graduation-cap"></i> EduConnect
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="{{ url_for('dashboard') }}" class="nav-link"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('browse_courses') }}" class="nav-link"><i class="fas fa-book"></i> Courses</a></li>
+                {% if current_user.role == 'student' %}
+                <li><a href="{{ url_for('quiz') }}" class="nav-link"><i class="fas fa-brain"></i> Quiz</a></li>
+                {% else %}
+                <li><a href="{{ url_for('quiz_analytics') }}" class="nav-link"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                {% endif %}
+                <li>
+                    <a href="{{ url_for('notifications') }}" class="nav-link">
+                        <i class="fas fa-bell"></i> Notifications
+                        {% if unread_notification_count > 0 %}
+                        <span class="badge">{{ unread_notification_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('chat') }}" class="nav-link">
+                        <i class="fas fa-comments"></i> Chat
+                        {% if unread_message_count > 0 %}
+                        <span class="badge">{{ unread_message_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li><a href="{{ url_for('profile') }}" class="nav-link"><i class="fas fa-user"></i> Profile</a></li>
+                <li>
+                    <a href="{{ url_for('logout') }}" class="nav-link nav-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </li>
+            </ul>
+            <div class="nav-user">
+                <span class="user-role-badge {{ current_user.role }}">{{ current_user.role|capitalize }}</span>
+                <span class="user-name">{{ current_user.name }}</span>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="main-content">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    <span>{{ message }}</span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    {% if current_user and current_user.role == 'student' %}
+    <!-- AI Assistant Floating Widget -->
+    <div id="aiWidget">
+        <div id="aiChatBox">
+            <div id="aiChatHeader">
+                <div class="ai-header-left">
+                    <div class="ai-avatar-sm"><i class="fas fa-robot"></i></div>
+                    <div>
+                        <strong>EduAI Assistant</strong>
+                        <span class="ai-status-dot"></span>
+                        <small>Online</small>
+                    </div>
+                </div>
+                <button onclick="toggleAiChat()" class="ai-close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="aiMessages">
+                <div class="ai-msg ai-msg-bot">
+                    <div class="ai-bubble">Hi! I'm your <strong>EduAI Assistant</strong>. Ask me about your studies, quizzes, or courses! 🎓</div>
+                </div>
+            </div>
+            <div id="aiInputArea">
+                <input type="text" id="aiInput" placeholder="Ask EduAI anything..." autocomplete="off" />
+                <button onclick="sendAiMessage()" id="aiSendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <button id="aiFab" onclick="toggleAiChat()" title="EduAI Assistant">
+            <i class="fas fa-robot" id="aiFabIcon"></i>
+            <span class="ai-pulse"></span>
+        </button>
+    </div>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
